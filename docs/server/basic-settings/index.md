@@ -272,7 +272,8 @@ Windows Server χωρίς ενεργοποίηση. Η βέλτιστη μέθο
     ```shell
     mkdir g:\users
 
-    New-SmbShare -Name "Users" -Path "G:\users" -FullAccess "Authenicated Users"
+    $AuthUsers = (New-Object System.Security.Principal.SecurityIdentifier("S-1-5-11")).Translate([System.Security.Principal.NTAccount]).Value
+    New-SmbShare -Name "Users" -Path "g:\users" -FullAccess $AuthUsers
     ```
 
 ### Διαμοιρασμός εκτυπωτή {#printer-sharing}
@@ -387,7 +388,7 @@ copies) των αρχείων που ανήκουν σε διαμοιραζόμ�
 
 !!! powershell clear "PowerShell: Ενεργοποίηση ρόλου Print Server"
     ```shell
-    Install-WindowsFeature Print-Services
+    Install-WindowsFeature Print-Services -IncludeManagementTools
     ```
 
 !!! info "Πληροφορία"
@@ -397,16 +398,18 @@ copies) των αρχείων που ανήκουν σε διαμοιραζόμ�
 
 ### Προσθήκη εκτυπωτών στον Print Server
 
-Από την εφαρμογή `Server Manager` και το μενού  ***Roles*** ▸ ***Print and Document Services*** ▸ ***Print Management*** ▸ ***Print Servers*** ▸ ***SERVER*** ανοίγουμε τη διαχείριση του Print Server και προσθέτουμε τους εκτυπωτές που είναι συνδεμένοι στον εξυπηρετητή. Η διαδικασία περιλαμβάνει:
+Από την εφαρμογή `Server Manager` και το μενού  ***Tools*** ▸ ***Print Management*** ▸ ***Print Servers*** ▸ ***SERVER*** ανοίγουμε τη διαχείριση του Print Server και προσθέτουμε τους εκτυπωτές που είναι συνδεμένοι στον εξυπηρετητή. Η διαδικασία περιλαμβάνει:
 
 [![Print Server add printer](19-Print-Server-add-printer.png)](19-Print-Server-add-printer.png)
+[![Print Server add printer](20-Print-Server-add-printer-tcp-ip.png)](20-Print-Server-add-printer-tcp-ip.png)
+[![Print Server add printer](21-Print-Server-add-printer-sharing.png)](21-Print-Server-add-printer-sharing.png)
 
-- Προσθήκη και ρύθμιση των θυρών (**Ports**) με τις οποίες συνδέεται ο εκτυπωτής, πχ LPT1, USB κτλ αν πρόκειται για τοπικό εκτυπωτή, TCP/IP αν πρόκειται για δικτυακό εκτυπωτή.
-- Προσθήκη των οδηγών (**Drivers**) του εκτυπωτή. Εκτός από x64, μπορείτε να προσθέσετε και τους x86 αν έχετε παλιές εκδόσεις Windows, με  δεξί κλικ στον επιθυμητό εκτυπωτή ▸ ***Manage Sharing*** ▸ ***Additional Drivers***
-- Προσθήκη εκτυπωτή (**Printers**) και ρύθμιση των παραμέτρων του (όπως εκτύπωση σε Α4, διπλής όψης, σύνδεση με θύρα και οδηγό κτλ). Χρήσιμο είναι να επιλέξετε να εμφανίζεται ο εκτυπωτής στο Active Directory **List in Active Directory**, ώστε να μπορούν οι χρήστες να τον αναζητούν και να τον εγκαθιστούν αυτόματα.
+- Προσθήκη και ρύθμιση των θυρών (**Ports**) με τις οποίες συνδέεται ο εκτυπωτής, πχ LPT1, USB κτλ αν πρόκειται για τοπικό εκτυπωτή, TCP/IP ή IPP αν πρόκειται για δικτυακό εκτυπωτή.
+- Προσθήκη των οδηγών (**Drivers**) του εκτυπωτή (ώστε να εγκαθιστούνται αυτόματα στα clients με παλιό Λ/Σ). Εκτός από x64, μπορείτε να προσθέσετε και τους x86 αν έχετε παλιές εκδόσεις Windows, με  δεξί κλικ στον επιθυμητό εκτυπωτή ▸ ***Manage Sharing*** ▸ ***Additional Drivers***
+- Προσθήκη εκτυπωτή (**Printers**) και ρύθμιση των παραμέτρων του (όπως εκτύπωση σε Α4, διπλής όψης, σύνδεση με θύρα και οδηγό κτλ). Χρήσιμο είναι να επιλέξετε να εμφανίζεται ο εκτυπωτής στο Active Directory **List in Active Directory**, ώστε να μπορούν οι χρήστες να τον αναζητούν και να τον εγκαθιστούν αυτόματα (θα πρέπει ο server που φιλοξενεί τον print server να είναι domain joined).
 
 !!! powershell "PowerShell: Διαχείριση εκτυπωτών στον Print Server"
-    Υπάρχουν [οι ακόλουθες εντολές](https://docs.microsoft.com/en-us/powershell/module/printmanagement/?view=windowsserver2022-ps&viewFallbackFrom=win10-ps) για την ολοκλήρωση των παραπάνω ενεργειών με χρήση powershell.
+    Υπάρχουν [οι ακόλουθες εντολές](https://learn.microsoft.com/en-us/powershell/module/printmanagement/?view=windowsserver2025-ps) για την ολοκλήρωση των παραπάνω ενεργειών με χρήση powershell.
 
 !!! info clear "Πληροφορία"
     - Οι χρήστες μπορούν να εγκαταστήσουν τους εκτυπωτές στους σταθμούς εργασίας:
